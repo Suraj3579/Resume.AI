@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Resume.AI - AI-Powered ATS Optimizer & Template Generator</title>
+  <!-- Google Fonts: Outfit and Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400..700;1,400..700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  
+  <!-- CSS Stylesheets -->
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/templates.css">
+
+  <!-- PDF.js CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.min.js"></script>
+</head>
+<body>
+
+  <!-- Background Glow Effects -->
+  <div class="glow-bg">
+    <div class="glow-orb orb-1"></div>
+    <div class="glow-orb orb-2"></div>
+  </div>
+
+  <!-- API Key Missing Notification Banner -->
+  <div id="api-warning-banner" class="api-banner hidden">
+    <span class="warning-icon">⚠️</span>
+    <span class="banner-text">Gemini API key is not configured. Please create a <code>.env</code> file in the project root with your <code>GEMINI_API_KEY</code> and restart the server.</span>
+  </div>
+
+  <!-- LANDING PAGE VIEW -->
+  <main id="landing-page" class="view-active">
+    <header class="landing-header">
+      <div class="logo">
+        <span class="logo-text">Resume<span class="gradient-text">.AI</span></span>
+      </div>
+      <div class="header-tag">ATS Engine v2.5</div>
+    </header>
+
+    <section class="hero-section">
+      <div class="hero-badge animate-fade">Scan. Optimize. Generate.</div>
+      <h1 class="hero-title">Make Your Resume <span class="gradient-text">ATS-Proof</span> with AI</h1>
+      <p class="hero-subtitle">Upload your existing resume. Get an instant ATS scan score, professional improvement recommendations, and automatically convert your resume into beautiful, recruiter-approved templates.</p>
+
+      <!-- Drag & Drop Upload Zone -->
+      <div class="upload-container">
+        <div id="drop-zone" class="drop-zone">
+          <input type="file" id="file-input" accept=".pdf" class="file-input">
+          <div class="drop-zone-content">
+            <div class="upload-icon-container">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="upload-icon">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 16.5V9.75m0 0l3 3m-3-3l-3 3M6.75 19.5a4.5 4.5 0 01-1.41-8.775 5.25 5.25 0 0110.233-2.33 3 3 0 013.758 3.848A3.752 3.752 0 0118 19.5H6.75z" />
+              </</svg>
+            </div>
+            <h3>Drag & drop your resume PDF here</h3>
+            <p>or click to browse files (PDF only, max 5MB)</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Features Grid -->
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon">⚡</div>
+          <h4>Instant ATS Score</h4>
+          <p>Scans grammar, formatting, keywords, and density to grade your resume like a recruiter.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🤖</div>
+          <h4>AI-Powered Suggestions</h4>
+          <p>Detailed improvements for bullet points using action verbs and measurable results.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">✨</div>
+          <h4>Auto-Template Engine</h4>
+          <p>Instantly map your parsed details onto beautiful, clean, print-ready layouts with one click.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- APP WORKSPACE VIEW -->
+  <main id="app-workspace" class="view-hidden">
+    <!-- Workspace Header -->
+    <header class="workspace-header">
+      <div class="header-left">
+        <button id="btn-back-landing" class="btn-secondary flex-center">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="btn-icon">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+          </svg>
+          Back
+        </button>
+        <div class="logo-mini">Resume<span class="gradient-text">.AI</span></div>
+      </div>
+      
+      <div class="header-center">
+        <!-- Template Selection Controls -->
+        <div class="template-selector">
+          <label for="template-select" class="selector-label">Template:</label>
+          <select id="template-select" class="custom-select">
+            <option value="original">Original Text (As Uploaded)</option>
+            <option value="classic">Classic Professional</option>
+            <option value="minimalist">Modern Minimalist</option>
+            <option value="tech">Developer Monospace</option>
+            <option value="creative">Creative Timeline</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <button id="btn-download-pdf" class="btn-primary flex-center">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="btn-icon">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+          </svg>
+          Download PDF
+        </button>
+      </div>
+    </header>
+
+    <!-- Workspace Grid -->
+    <div class="workspace-grid">
+      <!-- Left Panel: ATS Score / Resume Editor -->
+      <aside class="panel-left card">
+        <div class="panel-tabs">
+          <button id="tab-ats" class="tab-btn tab-active">ATS Insights</button>
+          <button id="tab-editor" class="tab-btn">Edit Details</button>
+        </div>
+
+        <div class="panel-content">
+          <!-- Tab 1 Content: ATS Analysis -->
+          <section id="content-ats" class="tab-content-pane pane-active">
+            <!-- Overall Score Section -->
+            <div class="score-summary-container">
+              <div class="score-circle-container">
+                <svg viewBox="0 0 36 36" class="score-ring">
+                  <path class="ring-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                  <path id="ring-progress" class="ring-progress" stroke-dasharray="0, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                </svg>
+                <div class="score-display">
+                  <span id="ats-score-value">0</span>
+                  <span class="score-denominator">/100</span>
+                </div>
+              </div>
+              <div class="score-meta">
+                <h3>ATS Match Rating</h3>
+                <p id="ats-score-label">Calculating...</p>
+              </div>
+            </div>
+
+            <p id="ats-summary" class="ats-summary-text">Analyzing your resume...</p>
+
+            <div class="divider"></div>
+
+            <!-- Detailed Breakdowns -->
+            <div class="analysis-categories">
+              <!-- Formatting Category -->
+              <div class="category-card">
+                <div class="category-header">
+                  <span class="category-icon">📐</span>
+                  <div>
+                    <h4>Formatting & Style</h4>
+                    <span id="score-formatting" class="category-badge score-medium">0%</span>
+                  </div>
+                </div>
+                <ul id="list-formatting" class="feedback-list"></ul>
+              </div>
+
+              <!-- Impact Category -->
+              <div class="category-card">
+                <div class="category-header">
+                  <span class="category-icon">💥</span>
+                  <div>
+                    <h4>Impact & Achievements</h4>
+                    <span id="score-impact" class="category-badge score-low">0%</span>
+                  </div>
+                </div>
+                <ul id="list-impact" class="feedback-list"></ul>
+              </div>
+
+              <!-- Keywords Category -->
+              <div class="category-card">
+                <div class="category-header">
+                  <span class="category-icon">🔑</span>
+                  <div>
+                    <h4>Keywords & Skills</h4>
+                    <span id="score-keywords" class="category-badge score-high">0%</span>
+                  </div>
+                </div>
+                <ul id="list-keywords" class="feedback-list"></ul>
+              </div>
+            </div>
+          </section>
+
+          <!-- Tab 2 Content: Interactive Editor -->
+          <section id="content-editor" class="tab-content-pane pane-hidden">
+            <div class="editor-accordion">
+              <!-- Personal Details -->
+              <div class="accordion-item item-expanded">
+                <div class="accordion-header">
+                  <h4>Personal Info</h4>
+                  <span class="accordion-chevron">▼</span>
+                </div>
+                <div class="accordion-body">
+                  <div class="form-row">
+                    <div class="form-group">
+                      <label for="edit-name">Full Name</label>
+                      <input type="text" id="edit-name" placeholder="John Doe">
+                    </div>
+                    <div class="form-group">
+                      <label for="edit-title">Professional Title</label>
+                      <input type="text" id="edit-title" placeholder="Software Engineer">
+                    </div>
+                  </div>
+                  <div class="form-row">
+                    <div class="form-group">
+                      <label for="edit-email">Email</label>
+                      <input type="email" id="edit-email" placeholder="john@example.com">
+                    </div>
+                    <div class="form-group">
+                      <label for="edit-phone">Phone</label>
+                      <input type="text" id="edit-phone" placeholder="+1 (555) 000-0000">
+                    </div>
+                  </div>
+                  <div class="form-row">
+                    <div class="form-group">
+                      <label for="edit-location">Location</label>
+                      <input type="text" id="edit-location" placeholder="San Francisco, CA">
+                    </div>
+                    <div class="form-group">
+                      <label for="edit-website">Website</label>
+                      <input type="text" id="edit-website" placeholder="portfolio.com">
+                    </div>
+                  </div>
+                  <div class="form-row">
+                    <div class="form-group">
+                      <label for="edit-linkedin">LinkedIn</label>
+                      <input type="text" id="edit-linkedin" placeholder="linkedin.com/in/johndoe">
+                    </div>
+                    <div class="form-group">
+                      <label for="edit-github">GitHub</label>
+                      <input type="text" id="edit-github" placeholder="github.com/johndoe">
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Summary -->
+              <div class="accordion-item">
+                <div class="accordion-header">
+                  <h4>Professional Summary</h4>
+                  <span class="accordion-chevron">▲</span>
+                </div>
+                <div class="accordion-body">
+                  <div class="form-group">
+                    <label for="edit-summary">Write a brief overview of your background</label>
+                    <textarea id="edit-summary" rows="4" placeholder="Experienced engineer with..."></textarea>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Work Experience -->
+              <div class="accordion-item">
+                <div class="accordion-header">
+                  <h4>Work Experience</h4>
+                  <span class="accordion-chevron">▲</span>
+                </div>
+                <div class="accordion-body">
+                  <div id="experience-list" class="dynamic-list"></div>
+                  <button id="btn-add-experience" class="btn-secondary btn-sm flex-center">
+                    <span>+ Add Experience</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Education -->
+              <div class="accordion-item">
+                <div class="accordion-header">
+                  <h4>Education</h4>
+                  <span class="accordion-chevron">▲</span>
+                </div>
+                <div class="accordion-body">
+                  <div id="education-list" class="dynamic-list"></div>
+                  <button id="btn-add-education" class="btn-secondary btn-sm flex-center">
+                    <span>+ Add Education</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Skills -->
+              <div class="accordion-item">
+                <div class="accordion-header">
+                  <h4>Skills (Comma Separated)</h4>
+                  <span class="accordion-chevron">▲</span>
+                </div>
+                <div class="accordion-body">
+                  <div class="form-group">
+                    <label for="edit-skills">Skills</label>
+                    <textarea id="edit-skills" rows="3" placeholder="JavaScript, Python, React, AWS, Docker..."></textarea>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Projects -->
+              <div class="accordion-item">
+                <div class="accordion-header">
+                  <h4>Projects</h4>
+                  <span class="accordion-chevron">▲</span>
+                </div>
+                <div class="accordion-body">
+                  <div id="projects-list" class="dynamic-list"></div>
+                  <button id="btn-add-project" class="btn-secondary btn-sm flex-center">
+                    <span>+ Add Project</span>
+                  </button>
+                </div>
+              </div>
+
+            </div>
+          </section>
+        </div>
+      </aside>
+
+      <!-- Right Panel: Live Preview Sheet -->
+      <section class="panel-right">
+        <div class="preview-outer">
+          <!-- A4 Styled Document Sheet -->
+          <div id="resume-preview-sheet" class="resume-sheet classic-template">
+            <!-- Active template HTML will be dynamically loaded here by app.js -->
+            <div class="preview-placeholder-text">
+              Upload a resume to preview the templates.
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- GLOBAL LOADING MODAL OVERLAY -->
+  <div id="loading-overlay" class="loading-overlay hidden">
+    <div class="loading-card card">
+      <div class="spinner"></div>
+      <h3 id="loading-title">Parsing Resume...</h3>
+      <p id="loading-subtitle" class="loading-subtitle">Extracting text layout using PDF.js</p>
+      
+      <!-- Skeleton animations to show progress visually -->
+      <div class="skeleton-container">
+        <div class="skeleton-line skeleton-header"></div>
+        <div class="skeleton-line skeleton-body-1"></div>
+        <div class="skeleton-line skeleton-body-2"></div>
+        <div class="skeleton-line skeleton-body-3"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HIDDEN PRINT IFRAME CONTAINER -->
+  <iframe id="print-iframe" class="hidden-iframe"></iframe>
+
+  <!-- Client JavaScript -->
+  <script src="js/app.js"></script>
+</body>
+</html>
